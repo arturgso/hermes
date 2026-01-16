@@ -104,18 +104,25 @@ func run(cmd *cobra.Command, args []string) {
 	// 5. Get History
 	history, _ := git.GetLastCommits(3)
 
-	// 6. Call AI
+	// 6. Select Detail Level
+	detailLevel, err := ui.SelectDetailLevel()
+	if err != nil {
+		fmt.Printf("Detail level selection error: %v\n", err)
+		os.Exit(1)
+	}
+
+	// 7. Call AI
 	fmt.Println("Generating commit message...")
 	ctx, cancel := context.WithTimeout(context.Background(), 30*time.Second)
 	defer cancel()
 
-	msg, err := ai.GenerateCommitMessage(ctx, diff, history, cfg)
+	msg, err := ai.GenerateCommitMessage(ctx, diff, history, cfg, detailLevel)
 	if err != nil {
 		fmt.Printf("Error generating message: %v\n", err)
 		os.Exit(1)
 	}
 
-	// 7. Confirm
+	// 8. Confirm
 	action, finalMsg, err := ui.ConfirmCommit(msg)
 	if err != nil {
 		fmt.Println("Error reading input:", err)
