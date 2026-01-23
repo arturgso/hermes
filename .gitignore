@@ -1,0 +1,34 @@
+# Binários compilados
+/commitgen
+*.exe
+*.out
+*.bin
+
+# Go
+vendor/
+go.work
+go.work.sum
+
+# Dependências
+dist/
+build/
+
+# IDE
+.vscode/
+.idea/
+*.swp
+*.swo
+*.iml
+
+# Env
+.env
+.env.local
+
+# OS
+.DS_Store
+Thumbs.db
+*.log
+
+# Teste
+coverage.out
+*.test
