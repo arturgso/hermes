@@ -29,14 +29,13 @@ func ConfirmCommit(msg string) (Action, string, error) {
 	}
 
 	switch strings.ToLower(string(char)) {
-	case "c", "\n": // Enter defaults to commit? maybe risky. let's enforce 'c'
+	case "c", "\n":
 		return ActionCommit, msg, nil
 	case "e":
-		// Simple line editor for now
-		reader.ReadString('\n') // clear buffer
+		reader.ReadString('\n')
 		fmt.Print("Enter new commit message: ")
 		newMsg, _ := reader.ReadString('\n')
-		return ActionCommit, strings.TrimSpace(newMsg), nil // Immediately return commit action with new msg
+		return ActionCommit, strings.TrimSpace(newMsg), nil
 	default:
 		return ActionCancel, "", nil
 	}

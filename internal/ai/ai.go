@@ -19,13 +19,11 @@ func GenerateCommitMessage(ctx context.Context, diff string, history string, cfg
 	defer client.Close()
 
 	model := client.GenerativeModel(cfg.Model)
-	
-	// Prepare the prompt
+
 	promptBuilder := strings.Builder{}
 	promptBuilder.WriteString(cfg.Prompt)
 	promptBuilder.WriteString("\n\n")
 
-	// Adjust prompt based on detail level
 	switch detailLevel {
 	case "Short (just header)":
 		promptBuilder.WriteString("The user wants a SHORT message. Provide only the single-line header (type: description).\n")
@@ -35,7 +33,7 @@ func GenerateCommitMessage(ctx context.Context, diff string, history string, cfg
 		promptBuilder.WriteString("The user wants a DETAILED message. Provide a header, a comprehensive body describing all changes and their rationale.\n")
 	}
 	promptBuilder.WriteString("\n")
-	
+
 	if history != "" {
 		promptBuilder.WriteString("### RECENT COMMIT HISTORY (For Context):\n")
 		promptBuilder.WriteString(history)
@@ -56,7 +54,6 @@ func GenerateCommitMessage(ctx context.Context, diff string, history string, cfg
 		return "", fmt.Errorf("no response from AI")
 	}
 
-	// Extract text from the first candidate
 	var result strings.Builder
 	for _, part := range resp.Candidates[0].Content.Parts {
 		if txt, ok := part.(genai.Text); ok {
@@ -65,7 +62,6 @@ func GenerateCommitMessage(ctx context.Context, diff string, history string, cfg
 	}
 
 	msg := strings.TrimSpace(result.String())
-	// Strip any remaining ** just in case the AI ignores the instruction
 	msg = strings.ReplaceAll(msg, "**", "")
 
 	return msg, nil

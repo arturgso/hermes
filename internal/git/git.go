@@ -7,7 +7,6 @@ import (
 	"strings"
 )
 
-// Wrapper executes a git command and returns output/error
 func runGit(args ...string) (string, error) {
 	cmd := exec.Command("git", args...)
 	var out bytes.Buffer
@@ -50,12 +49,10 @@ func Commit(msg string) error {
 }
 
 func GetLastCommits(n int) (string, error) {
-	return runGit("log", fmt.Sprintf("-n %d", n), "--pretty=format:%h - %s%n%b" )
+	return runGit("log", fmt.Sprintf("-n %d", n), "--pretty=format:%h - %s%n%b")
 }
 
-// GetModifiedFiles returns a list of modified (but not staged) and untracked files
 func GetModifiedFiles() ([]string, error) {
-	// --porcelain gives a stable, easy-to-parse output
 	out, err := runGit("status", "--porcelain")
 	if err != nil {
 		return nil, err
@@ -67,17 +64,10 @@ func GetModifiedFiles() ([]string, error) {
 		if strings.TrimSpace(line) == "" {
 			continue
 		}
-		// line format: "XY filename"
-		// X = status of index, Y = status of work tree
-		// We care about files that are NOT fully staged (so we can ask user)
-		// Or untracked.
-		// Actually, for the menu, we want everything that *could* be staged.
-		
+
 		parts := strings.Fields(line)
 		if len(parts) >= 2 {
-            // The filename is the last part(s), but let's handle spaces if needed (simple approach for now)
-            // porcelain v1 might quote filenames with spaces.
-			filename := strings.Trim(line[3:], "\"") 
+			filename := strings.Trim(line[3:], "\"")
 			files = append(files, filename)
 		}
 	}

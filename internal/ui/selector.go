@@ -6,10 +6,8 @@ import (
 	tea "github.com/charmbracelet/bubbletea"
 )
 
-// --- File Selector Helper ---
-
 type item struct {
-	path string
+	path     string
 	selected bool
 }
 

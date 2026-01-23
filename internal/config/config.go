@@ -28,7 +28,6 @@ func Load() (*Config, error) {
 		if _, ok := err.(viper.ConfigFileNotFoundError); !ok {
 			return nil, fmt.Errorf("error reading config file: %w", err)
 		}
-		// Config file not found is okay if we have env vars
 	}
 
 	var cfg Config
@@ -36,7 +35,6 @@ func Load() (*Config, error) {
 		return nil, fmt.Errorf("unable to decode into struct: %w", err)
 	}
 
-	// Manual check for API Key if not in config or env
 	if cfg.GoogleAPIKey == "" {
 		cfg.GoogleAPIKey = os.Getenv("GOOGLE_API_KEY")
 	}
