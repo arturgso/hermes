@@ -129,15 +129,6 @@ func run(cmd *cobra.Command, args []string) {
 		os.Exit(1)
 	}
 
-	if !interactive {
-		if err := git.Commit(msg); err != nil {
-			fmt.Printf("Git commit failed: %v\n", err)
-			os.Exit(1)
-		}
-		fmt.Println("Commit successful!")
-		return
-	}
-
 	action, finalMsg, err := ui.ConfirmCommit(msg)
 	if err != nil {
 		fmt.Println("Error reading input:", err)

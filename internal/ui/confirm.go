@@ -4,6 +4,7 @@ import (
 	"bufio"
 	"fmt"
 	"os"
+	"os/exec"
 	"strings"
 )
 
@@ -33,10 +34,64 @@ func ConfirmCommit(msg string) (Action, string, error) {
 		return ActionCommit, msg, nil
 	case "e":
 		reader.ReadString('\n')
-		fmt.Print("Enter new commit message: ")
-		newMsg, _ := reader.ReadString('\n')
-		return ActionCommit, strings.TrimSpace(newMsg), nil
+		editedMsg, err := editMessageInEditor(msg)
+		if err != nil {
+			return ActionCancel, "", err
+		}
+		return ActionCommit, editedMsg, nil
 	default:
 		return ActionCancel, "", nil
 	}
+}
+
+func editMessageInEditor(initialMsg string) (string, error) {
+	tmpFile, err := os.CreateTemp("", "cgen-commit-msg-*.txt")
+	if err != nil {
+		return "", err
+	}
+	tmpPath := tmpFile.Name()
+	defer os.Remove(tmpPath)
+
+	if _, err := tmpFile.WriteString(initialMsg + "\n"); err != nil {
+		tmpFile.Close()
+		return "", err
+	}
+	if err := tmpFile.Close(); err != nil {
+		return "", err
+	}
+
+	editorCmd := os.Getenv("GIT_EDITOR")
+	if editorCmd == "" {
+		editorCmd = os.Getenv("VISUAL")
+	}
+	if editorCmd == "" {
+		editorCmd = os.Getenv("EDITOR")
+	}
+	if editorCmd == "" {
+		editorCmd = "vi"
+	}
+
+	parts := strings.Fields(editorCmd)
+	if len(parts) == 0 {
+		return "", fmt.Errorf("editor command is empty")
+	}
+	cmd := exec.Command(parts[0], append(parts[1:], tmpPath)...)
+	cmd.Stdin = os.Stdin
+	cmd.Stdout = os.Stdout
+	cmd.Stderr = os.Stderr
+
+	if err := cmd.Run(); err != nil {
+		return "", err
+	}
+
+	content, err := os.ReadFile(tmpPath)
+	if err != nil {
+		return "", err
+	}
+	editedMsg := strings.TrimSpace(string(content))
+	if editedMsg == "" {
+		return "", fmt.Errorf("edited commit message cannot be empty")
+	}
+
+	return editedMsg, nil
 }

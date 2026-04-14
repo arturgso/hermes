@@ -116,7 +116,7 @@ prompt: |
     - **Review message**: AI generates a conventional commit message
    - **Confirm or Edit**: 
      - Press `C` to commit as-is
-     - Press `E` to edit the message
+     - Press `E` to edit the generated message in your editor
      - Press `Q` to cancel
 
 ### Example Workflow
@@ -354,7 +354,7 @@ prompt: |
     - **Revise a mensagem**: IA gera uma mensagem de commit convencional
    - **Confirme ou Edite**: 
      - Pressione `C` para commitar como está
-     - Pressione `E` para editar a mensagem
+      - Pressione `E` para editar a mensagem gerada no seu editor
      - Pressione `Q` para cancelar
 
 ### Exemplo de Fluxo
