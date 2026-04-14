@@ -11,10 +11,12 @@ import (
 )
 
 type Config struct {
-	GoogleAPIKey string `mapstructure:"google_api_key"`
-	Model        string `mapstructure:"model"`
-	Prompt       string `mapstructure:"prompt"`
-	Language     string `mapstructure:"language"`
+	GoogleAPIKey  string `mapstructure:"google_api_key"`
+	Model         string `mapstructure:"model"`
+	Prompt        string `mapstructure:"prompt"`
+	Language      string `mapstructure:"language"`
+	DetailLevel   string `mapstructure:"detail_level"`
+	StageAllFiles bool   `mapstructure:"stage_all_files"`
 }
 
 func Load() (*Config, error) {
@@ -30,7 +32,9 @@ func Load() (*Config, error) {
 
 	viper.SetDefault("model", "gemini-2.5-flash-lite")
 	viper.SetDefault("prompt", defaultPrompt)
-	viper.SetDefault("language", "en-US")
+	viper.SetDefault("language", "pt-BR")
+	viper.SetDefault("detail_level", "Standard (header + concise body)")
+	viper.SetDefault("stage_all_files", true)
 
 	viper.AutomaticEnv() // Read from env vars (e.g., GOOGLE_API_KEY)
 
@@ -66,6 +70,12 @@ func Load() (*Config, error) {
 	}
 	cfg.Language = normalizedLanguage
 
+	normalizedDetailLevel, err := normalizeDetailLevel(cfg.DetailLevel)
+	if err != nil {
+		return nil, err
+	}
+	cfg.DetailLevel = normalizedDetailLevel
+
 	return &cfg, nil
 }
 
@@ -86,5 +96,24 @@ func normalizeLanguage(language string) (string, error) {
 		return "pt-BR", nil
 	default:
 		return "", fmt.Errorf("invalid language %q. Supported values: en-US/en_us, pt-BR/pt_br", language)
+	}
+}
+
+func normalizeDetailLevel(detailLevel string) (string, error) {
+	normalized := strings.TrimSpace(detailLevel)
+	if normalized == "" {
+		return "Standard (header + concise body)", nil
+	}
+
+	normalized = strings.ToLower(strings.ReplaceAll(normalized, "_", " "))
+	switch normalized {
+	case "short", "short (just header)":
+		return "Short (just header)", nil
+	case "standard", "standard (header + concise body)":
+		return "Standard (header + concise body)", nil
+	case "detailed", "detailed (header + detailed body)":
+		return "Detailed (header + detailed body)", nil
+	default:
+		return "", fmt.Errorf("invalid detail_level %q. Supported values: short, standard, detailed", detailLevel)
 	}
 }

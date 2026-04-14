@@ -95,7 +95,7 @@ func selectOption(title string, choices []string, footer string, defaultChoice s
 	return res.picked, nil
 }
 
-func SelectDetailLevel() (string, error) {
+func SelectDetailLevel(defaultChoice string) (string, error) {
 	choices := []string{
 		"Short (just header)",
 		"Standard (header + concise body)",
@@ -105,6 +105,6 @@ func SelectDetailLevel() (string, error) {
 		"Select commit message detail level:",
 		choices,
 		"Use arrow keys or j/k to move, Enter to select.",
-		choices[0],
+		defaultChoice,
 	)
 }

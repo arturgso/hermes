@@ -74,7 +74,13 @@ google_api_key: "your-api-key"  # Optional if set via environment
 model: "gemini-2.5-flash-lite"
 
 # Commit message language (en-US/en_us or pt-BR/pt_br)
-language: "en-US"
+language: "pt-BR"
+
+# Detail level (short, standard, detailed)
+detail_level: "standard"
+
+# Stage all modified files automatically
+stage_all_files: true
 
 # Custom Prompt
 prompt: |
@@ -96,6 +102,12 @@ prompt: |
    ```bash
    cgen
    ```
+
+   Or disable interactive mode:
+   ```bash
+   cgen --interactive=false
+   ```
+   In this mode, cgen applies config defaults (`language`, `detail_level`, `stage_all_files`) and commits directly.
 
 3. **Follow the interactive workflow**:
     - **Stage files**: Choose to stage all files or select specific ones
@@ -146,7 +158,9 @@ Commit successful!
 |--------|---------|-------------|
 | `google_api_key` | `$GOOGLE_API_KEY` | Your Google Gemini API key |
 | `model` | `gemini-2.5-flash-lite` | Gemini model to use |
-| `language` | `en-US` | Commit message language (`en-US/en_us` or `pt-BR/pt_br`) |
+| `language` | `pt-BR` | Commit message language (`en-US/en_us` or `pt-BR/pt_br`) |
+| `detail_level` | `standard` | Detail level (`short`, `standard`, `detailed`) |
+| `stage_all_files` | `true` | Stage all modified files before generating message |
 | `prompt` | (from `internal/prompts/prompts.json`) | Base prompt for AI generation |
 
 ### Supported Models
@@ -300,6 +314,12 @@ model: "gemini-2.5-flash-lite"
 # Idioma da mensagem de commit (en-US/en_us ou pt-BR/pt_br)
 language: "pt-BR"
 
+# Nível de detalhe (short, standard, detailed)
+detail_level: "standard"
+
+# Prepara automaticamente todos os arquivos modificados
+stage_all_files: true
+
 # Prompt Personalizado
 prompt: |
   Analise o seguinte diff git e histórico de commits.
@@ -320,6 +340,12 @@ prompt: |
    ```bash
    cgen
    ```
+
+   Ou desative o modo interativo:
+   ```bash
+   cgen --interactive=false
+   ```
+   Nesse modo, o cgen usa os padrões da config (`language`, `detail_level`, `stage_all_files`) e commita direto.
 
 3. **Siga o fluxo interativo**:
     - **Preparar arquivos**: Escolha preparar todos os arquivos ou selecione específicos
@@ -370,7 +396,9 @@ Commit realizado com sucesso!
 |-------|--------|-----------|
 | `google_api_key` | `$GOOGLE_API_KEY` | Sua chave de API do Google Gemini |
 | `model` | `gemini-2.5-flash-lite` | Modelo Gemini a ser usado |
-| `language` | `en-US` | Idioma da mensagem (`en-US/en_us` ou `pt-BR/pt_br`) |
+| `language` | `pt-BR` | Idioma da mensagem (`en-US/en_us` ou `pt-BR/pt_br`) |
+| `detail_level` | `standard` | Nível de detalhe (`short`, `standard`, `detailed`) |
+| `stage_all_files` | `true` | Prepara todos os arquivos modificados antes da geração |
 | `prompt` | (de `internal/prompts/prompts.json`) | Prompt base para geração de IA |
 
 ### Modelos Suportados
