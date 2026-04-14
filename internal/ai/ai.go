@@ -6,6 +6,7 @@ import (
 	"strings"
 
 	"commitgen/internal/config"
+	"commitgen/internal/prompts"
 
 	"github.com/google/generative-ai-go/genai"
 	"google.golang.org/api/option"
@@ -19,38 +20,47 @@ func GenerateCommitMessage(ctx context.Context, diff string, history string, cfg
 	defer client.Close()
 
 	model := client.GenerativeModel(cfg.Model)
+	templates, err := prompts.Load()
+	if err != nil {
+		return "", fmt.Errorf("failed to load prompts: %w", err)
+	}
 
 	promptBuilder := strings.Builder{}
 	promptBuilder.WriteString(cfg.Prompt)
 	promptBuilder.WriteString("\n\n")
 
-	switch detailLevel {
-	case "Short (just header)":
-		promptBuilder.WriteString("The user wants a SHORT message. Provide only the single-line header (type: description).\n")
-	case "Standard (header + concise body)":
-		promptBuilder.WriteString("The user wants a STANDARD message. Provide a header and a concise list of major changes as body.\n")
-	case "Detailed (header + detailed body)":
-		promptBuilder.WriteString("The user wants a DETAILED message. Provide a header, a comprehensive body describing all changes and their rationale.\n")
-	}
-	promptBuilder.WriteString("\n")
+	appendRulesSection(&promptBuilder, "### OUTPUT RULES:", templates.OutputRules)
 
-	switch language {
-	case "pt-BR":
-		promptBuilder.WriteString("Write the commit message in Brazilian Portuguese (pt-BR). Keep the Conventional Commit type in English (feat, fix, docs, style, refactor, test, chore).\n\n")
-	default:
-		promptBuilder.WriteString("Write the commit message in English (en-US).\n\n")
+	detailInstruction, ok := templates.DetailLevelInstructions[detailLevel]
+	if !ok {
+		return "", fmt.Errorf("unsupported detail level %q", detailLevel)
 	}
+	promptBuilder.WriteString(detailInstruction)
+	promptBuilder.WriteString("\n\n")
+
+	languageInstruction, ok := templates.LanguageInstructions[language]
+	if !ok {
+		return "", fmt.Errorf("unsupported language %q", language)
+	}
+	promptBuilder.WriteString(languageInstruction)
+	promptBuilder.WriteString("\n\n")
+
+	appendRulesSection(&promptBuilder, "### CONTEXT HANDLING:", templates.ContextHandling)
+	appendFormatSpecificationSection(&promptBuilder, templates.FormatSpecification)
 
 	if history != "" {
-		promptBuilder.WriteString("### RECENT COMMIT HISTORY (For Context):\n")
+		promptBuilder.WriteString(templates.GetRecentCommitHistoryHeader())
+		promptBuilder.WriteString("\n")
 		promptBuilder.WriteString(history)
 		promptBuilder.WriteString("\n\n")
 	}
 
-	promptBuilder.WriteString("### GIT DIFF TO ANALYZE:\n")
+	promptBuilder.WriteString(templates.GetGitDiffHeader())
+	promptBuilder.WriteString("\n")
 	promptBuilder.WriteString(diff)
 
-	promptBuilder.WriteString("\n\nCRITICAL: Do NOT use markdown bold markers (like **) in the output. The message must be plain text compatible with git logs.")
+	promptBuilder.WriteString("\n\n")
+	promptBuilder.WriteString(templates.CriticalInstruction)
 
 	resp, err := model.GenerateContent(ctx, genai.Text(promptBuilder.String()))
 	if err != nil {
@@ -72,4 +82,51 @@ func GenerateCommitMessage(ctx context.Context, diff string, history string, cfg
 	msg = strings.ReplaceAll(msg, "**", "")
 
 	return msg, nil
+}
+
+func appendRulesSection(builder *strings.Builder, title string, rules []string) {
+	if len(rules) == 0 {
+		return
+	}
+
+	builder.WriteString(title)
+	builder.WriteString("\n")
+	for _, rule := range rules {
+		builder.WriteString("- ")
+		builder.WriteString(rule)
+		builder.WriteString("\n")
+	}
+	builder.WriteString("\n")
+}
+
+func appendFormatSpecificationSection(builder *strings.Builder, spec prompts.FormatSpec) {
+	if spec.HeaderFormat == "" && len(spec.DescriptionRules) == 0 && len(spec.BodyRules) == 0 {
+		return
+	}
+
+	builder.WriteString("### FORMAT SPECIFICATION:\n")
+	if spec.HeaderFormat != "" {
+		builder.WriteString("Header format: ")
+		builder.WriteString(spec.HeaderFormat)
+		builder.WriteString("\n")
+	}
+
+	if len(spec.DescriptionRules) > 0 {
+		builder.WriteString("Description rules:\n")
+		for _, rule := range spec.DescriptionRules {
+			builder.WriteString("- ")
+			builder.WriteString(rule)
+			builder.WriteString("\n")
+		}
+	}
+
+	if len(spec.BodyRules) > 0 {
+		builder.WriteString("Body rules:\n")
+		for _, rule := range spec.BodyRules {
+			builder.WriteString("- ")
+			builder.WriteString(rule)
+			builder.WriteString("\n")
+		}
+	}
+	builder.WriteString("\n")
 }

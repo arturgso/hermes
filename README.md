@@ -14,6 +14,7 @@
 - 🔧 **Fully Configurable**: Customize AI model, prompts, behavior, and language via `.cgenrc` (supports `.commitgenrc` for compatibility)
 - 📝 **Conventional Commits**: Follows conventional commit format out of the box
 - ✏️ **Edit Before Commit**: Review and modify generated messages before committing
+- 🧩 **Prompt Templates in JSON**: Built-in AI prompt instructions are centralized in `internal/prompts/prompts.json`
 
 ## 📋 Prerequisites
 
@@ -146,7 +147,7 @@ Commit successful!
 | `google_api_key` | `$GOOGLE_API_KEY` | Your Google Gemini API key |
 | `model` | `gemini-2.5-flash-lite` | Gemini model to use |
 | `language` | `en-US` | Commit message language (`en-US/en_us` or `pt-BR/pt_br`) |
-| `prompt` | (see config.go) | Base prompt for AI generation |
+| `prompt` | (from `internal/prompts/prompts.json`) | Base prompt for AI generation |
 
 ### Supported Models
 
@@ -169,6 +170,9 @@ commitgen/
 │   │   └── config.go        # Configuration management
 │   ├── git/
 │   │   └── git.go           # Git operations wrapper
+│   ├── prompts/
+│   │   ├── prompts.go       # Prompt loader
+│   │   └── prompts.json     # Prompt templates
 │   └── ui/
 │       ├── confirm.go       # Commit confirmation UI
 │       ├── detail_selector.go # Detail level selector
@@ -234,6 +238,7 @@ SOFTWARE.
 - 🔧 **Totalmente Configurável**: Personalize modelo de IA, prompts, comportamento e idioma via `.cgenrc` (com suporte a `.commitgenrc` por compatibilidade)
 - 📝 **Commits Convencionais**: Segue o formato de commits convencionais por padrão
 - ✏️ **Edite Antes de Commitar**: Revise e modifique mensagens geradas antes de fazer commit
+- 🧩 **Templates de Prompt em JSON**: Instruções de prompt da IA centralizadas em `internal/prompts/prompts.json`
 
 ## 📋 Pré-requisitos
 
@@ -366,7 +371,7 @@ Commit realizado com sucesso!
 | `google_api_key` | `$GOOGLE_API_KEY` | Sua chave de API do Google Gemini |
 | `model` | `gemini-2.5-flash-lite` | Modelo Gemini a ser usado |
 | `language` | `en-US` | Idioma da mensagem (`en-US/en_us` ou `pt-BR/pt_br`) |
-| `prompt` | (veja config.go) | Prompt base para geração de IA |
+| `prompt` | (de `internal/prompts/prompts.json`) | Prompt base para geração de IA |
 
 ### Modelos Suportados
 
@@ -389,6 +394,9 @@ commitgen/
 │   │   └── config.go        # Gerenciamento de configuração
 │   ├── git/
 │   │   └── git.go           # Wrapper de operações Git
+│   ├── prompts/
+│   │   ├── prompts.go       # Carregador de prompts
+│   │   └── prompts.json     # Templates de prompt
 │   └── ui/
 │       ├── confirm.go       # Interface de confirmação de commit
 │       ├── detail_selector.go # Seletor de nível de detalhe

@@ -5,6 +5,8 @@ import (
 	"os"
 	"strings"
 
+	"commitgen/internal/prompts"
+
 	"github.com/spf13/viper"
 )
 
@@ -21,8 +23,13 @@ func Load() (*Config, error) {
 	viper.AddConfigPath(".")
 	viper.AddConfigPath("$HOME")
 
+	defaultPrompt, err := prompts.DefaultBasePrompt()
+	if err != nil {
+		return nil, fmt.Errorf("error loading default prompt: %w", err)
+	}
+
 	viper.SetDefault("model", "gemini-2.5-flash-lite")
-	viper.SetDefault("prompt", "Analyze the following git diff and commit history. Generate a Conventional Commit message. Output only the message.")
+	viper.SetDefault("prompt", defaultPrompt)
 	viper.SetDefault("language", "en-US")
 
 	viper.AutomaticEnv() // Read from env vars (e.g., GOOGLE_API_KEY)
