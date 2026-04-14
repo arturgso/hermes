@@ -16,7 +16,7 @@ import (
 
 func main() {
 	var rootCmd = &cobra.Command{
-		Use:   "commitgen",
+		Use:   "cgen",
 		Short: "AI-powered commit message generator",
 		Run:   run,
 	}
@@ -95,11 +95,17 @@ func run(cmd *cobra.Command, args []string) {
 		os.Exit(1)
 	}
 
+	language, err := ui.SelectLanguage(cfg.Language)
+	if err != nil {
+		fmt.Printf("Language selection error: %v\n", err)
+		os.Exit(1)
+	}
+
 	fmt.Println("Generating commit message...")
 	ctx, cancel := context.WithTimeout(context.Background(), 30*time.Second)
 	defer cancel()
 
-	msg, err := ai.GenerateCommitMessage(ctx, diff, history, cfg, detailLevel)
+	msg, err := ai.GenerateCommitMessage(ctx, diff, history, cfg, detailLevel, language)
 	if err != nil {
 		fmt.Printf("Error generating message: %v\n", err)
 		os.Exit(1)

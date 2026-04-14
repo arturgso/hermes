@@ -3,6 +3,7 @@ package config
 import (
 	"fmt"
 	"os"
+	"strings"
 
 	"github.com/spf13/viper"
 )
@@ -11,22 +12,31 @@ type Config struct {
 	GoogleAPIKey string `mapstructure:"google_api_key"`
 	Model        string `mapstructure:"model"`
 	Prompt       string `mapstructure:"prompt"`
+	Language     string `mapstructure:"language"`
 }
 
 func Load() (*Config, error) {
-	viper.SetConfigName(".commitgenrc")
+	viper.SetConfigName(".cgenrc")
 	viper.SetConfigType("yaml")
 	viper.AddConfigPath(".")
 	viper.AddConfigPath("$HOME")
 
 	viper.SetDefault("model", "gemini-2.5-flash-lite")
 	viper.SetDefault("prompt", "Analyze the following git diff and commit history. Generate a Conventional Commit message. Output only the message.")
+	viper.SetDefault("language", "en-US")
 
 	viper.AutomaticEnv() // Read from env vars (e.g., GOOGLE_API_KEY)
 
 	if err := viper.ReadInConfig(); err != nil {
 		if _, ok := err.(viper.ConfigFileNotFoundError); !ok {
 			return nil, fmt.Errorf("error reading config file: %w", err)
+		}
+
+		viper.SetConfigName(".commitgenrc")
+		if fallbackErr := viper.ReadInConfig(); fallbackErr != nil {
+			if _, ok := fallbackErr.(viper.ConfigFileNotFoundError); !ok {
+				return nil, fmt.Errorf("error reading config file: %w", fallbackErr)
+			}
 		}
 	}
 
@@ -40,8 +50,34 @@ func Load() (*Config, error) {
 	}
 
 	if cfg.GoogleAPIKey == "" {
-		return nil, fmt.Errorf("GOOGLE_API_KEY is required. Set it in .commitgenrc or as an environment variable")
+		return nil, fmt.Errorf("GOOGLE_API_KEY is required. Set it in .cgenrc/.commitgenrc or as an environment variable")
 	}
 
+	normalizedLanguage, err := normalizeLanguage(cfg.Language)
+	if err != nil {
+		return nil, err
+	}
+	cfg.Language = normalizedLanguage
+
 	return &cfg, nil
+}
+
+func normalizeLanguage(language string) (string, error) {
+	normalized := strings.TrimSpace(language)
+	if normalized == "" {
+		return "en-US", nil
+	}
+
+	normalized = strings.ToLower(strings.ReplaceAll(normalized, "_", "-"))
+	normalized = strings.Split(normalized, ":")[0]
+	normalized = strings.Split(normalized, ".")[0]
+
+	switch normalized {
+	case "en-us", "en":
+		return "en-US", nil
+	case "pt-br", "pt":
+		return "pt-BR", nil
+	default:
+		return "", fmt.Errorf("invalid language %q. Supported values: en-US/en_us, pt-BR/pt_br", language)
+	}
 }

@@ -7,10 +7,12 @@ import (
 )
 
 type detailModel struct {
-	choices []string
-	cursor  int
-	picked  string
+	title    string
+	choices  []string
+	cursor   int
+	picked   string
 	quitting bool
+	footer   string
 }
 
 func (m detailModel) Init() tea.Cmd {
@@ -48,7 +50,7 @@ func (m detailModel) View() string {
 		return ""
 	}
 
-	s := "Select commit message detail level:\n\n"
+	s := m.title + "\n\n"
 
 	for i, choice := range m.choices {
 		cursor := " "
@@ -58,13 +60,27 @@ func (m detailModel) View() string {
 		s += fmt.Sprintf("%s %s\n", cursor, choice)
 	}
 
-	s += "\nUse arrow keys or j/k to move, Enter to select.\n"
+	s += "\n" + m.footer + "\n"
 	return s
 }
 
-func SelectDetailLevel() (string, error) {
-	choices := []string{"Short (just header)", "Standard (header + concise body)", "Detailed (header + detailed body)"}
-	m := detailModel{choices: choices}
+func selectOption(title string, choices []string, footer string, defaultChoice string) (string, error) {
+	cursor := 0
+	if defaultChoice != "" {
+		for i, choice := range choices {
+			if choice == defaultChoice {
+				cursor = i
+				break
+			}
+		}
+	}
+
+	m := detailModel{
+		title:   title,
+		choices: choices,
+		cursor:  cursor,
+		footer:  footer,
+	}
 	p := tea.NewProgram(m)
 	finalModel, err := p.Run()
 	if err != nil {
@@ -77,4 +93,18 @@ func SelectDetailLevel() (string, error) {
 	}
 
 	return res.picked, nil
+}
+
+func SelectDetailLevel() (string, error) {
+	choices := []string{
+		"Short (just header)",
+		"Standard (header + concise body)",
+		"Detailed (header + detailed body)",
+	}
+	return selectOption(
+		"Select commit message detail level:",
+		choices,
+		"Use arrow keys or j/k to move, Enter to select.",
+		choices[0],
+	)
 }

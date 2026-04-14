@@ -11,7 +11,7 @@ import (
 	"google.golang.org/api/option"
 )
 
-func GenerateCommitMessage(ctx context.Context, diff string, history string, cfg *config.Config, detailLevel string) (string, error) {
+func GenerateCommitMessage(ctx context.Context, diff string, history string, cfg *config.Config, detailLevel string, language string) (string, error) {
 	client, err := genai.NewClient(ctx, option.WithAPIKey(cfg.GoogleAPIKey))
 	if err != nil {
 		return "", fmt.Errorf("failed to create gemini client: %w", err)
@@ -33,6 +33,13 @@ func GenerateCommitMessage(ctx context.Context, diff string, history string, cfg
 		promptBuilder.WriteString("The user wants a DETAILED message. Provide a header, a comprehensive body describing all changes and their rationale.\n")
 	}
 	promptBuilder.WriteString("\n")
+
+	switch language {
+	case "pt-BR":
+		promptBuilder.WriteString("Write the commit message in Brazilian Portuguese (pt-BR). Keep the Conventional Commit type in English (feat, fix, docs, style, refactor, test, chore).\n\n")
+	default:
+		promptBuilder.WriteString("Write the commit message in English (en-US).\n\n")
+	}
 
 	if history != "" {
 		promptBuilder.WriteString("### RECENT COMMIT HISTORY (For Context):\n")

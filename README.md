@@ -1,4 +1,4 @@
-# CommitGen - AI Commit Message Generator
+# cgen - AI Commit Message Generator
 
 > 🤖 A CLI tool that uses Google Gemini AI to generate Conventional Commit messages based on your git changes.
 
@@ -11,7 +11,7 @@
 - 📊 **Flexible Detail Levels**: Choose between short, standard, or detailed commit messages
 - 📂 **Interactive Staging**: Select specific files to stage via an elegant TUI menu
 - ⚡ **Fast & Efficient**: Built in Go for native performance
-- 🔧 **Fully Configurable**: Customize AI model, prompts, and behavior via `.commitgenrc`
+- 🔧 **Fully Configurable**: Customize AI model, prompts, behavior, and language via `.cgenrc` (supports `.commitgenrc` for compatibility)
 - 📝 **Conventional Commits**: Follows conventional commit format out of the box
 - ✏️ **Edit Before Commit**: Review and modify generated messages before committing
 
@@ -31,10 +31,10 @@ git clone https://codeberg.org/vexis/commitgen.git
 cd commitgen
 
 # Install
-go install ./cmd/commitgen
+go install ./cmd/cgen
 
 # Verify installation
-commitgen --help
+cgen --help
 ```
 
 ### Option 2: Build and Run Locally
@@ -43,10 +43,10 @@ commitgen --help
 # Clone and build
 git clone https://github.com/yourusername/commitgen.git
 cd commitgen
-go build -o commitgen ./cmd/commitgen
+go build -o cgen ./cmd/cgen
 
 # Run directly
-./commitgen
+./cgen
 ```
 
 ## ⚙️ Configuration
@@ -63,7 +63,7 @@ export GOOGLE_API_KEY="your-key"
 
 ### 2. (Optional) Create Configuration File
 
-Create a `.commitgenrc` file in your project root or home directory:
+Create a `.cgenrc` file in your project root or home directory:
 
 ```yaml
 # API Configuration
@@ -71,6 +71,9 @@ google_api_key: "your-api-key"  # Optional if set via environment
 
 # Model Selection (default: gemini-2.5-flash-lite)
 model: "gemini-2.5-flash-lite"
+
+# Commit message language (en-US/en_us or pt-BR/pt_br)
+language: "en-US"
 
 # Custom Prompt
 prompt: |
@@ -88,15 +91,16 @@ prompt: |
    cd your-git-project
    ```
 
-2. **Run CommitGen**:
+2. **Run cgen**:
    ```bash
-   commitgen
+   cgen
    ```
 
 3. **Follow the interactive workflow**:
-   - **Stage files**: Choose to stage all files or select specific ones
-   - **Select detail level**: Short, standard, or detailed commit message
-   - **Review message**: AI generates a conventional commit message
+    - **Stage files**: Choose to stage all files or select specific ones
+    - **Select detail level**: Short, standard, or detailed commit message
+    - **Select language**: English (en-US) or Portuguese (pt-BR)
+    - **Review message**: AI generates a conventional commit message
    - **Confirm or Edit**: 
      - Press `C` to commit as-is
      - Press `E` to edit the message
@@ -105,7 +109,7 @@ prompt: |
 ### Example Workflow
 
 ```bash
-$ commitgen
+$ cgen
 Found 3 modified/untracked files.
 Stage ALL files? [Y/n]: n
 
@@ -141,6 +145,7 @@ Commit successful!
 |--------|---------|-------------|
 | `google_api_key` | `$GOOGLE_API_KEY` | Your Google Gemini API key |
 | `model` | `gemini-2.5-flash-lite` | Gemini model to use |
+| `language` | `en-US` | Commit message language (`en-US/en_us` or `pt-BR/pt_br`) |
 | `prompt` | (see config.go) | Base prompt for AI generation |
 
 ### Supported Models
@@ -155,7 +160,7 @@ Commit successful!
 ```
 commitgen/
 ├── cmd/
-│   └── commitgen/
+│   └── cgen/
 │       └── main.go          # CLI entry point
 ├── internal/
 │   ├── ai/
@@ -167,6 +172,7 @@ commitgen/
 │   └── ui/
 │       ├── confirm.go       # Commit confirmation UI
 │       ├── detail_selector.go # Detail level selector
+│       ├── language_selector.go # Language selector
 │       └── selector.go      # File selector
 ├── go.mod
 ├── go.sum
@@ -212,7 +218,7 @@ SOFTWARE.
 
 ---
 
-# CommitGen - Gerador de Mensagens de Commit com IA
+# cgen - Gerador de Mensagens de Commit com IA
 
 > 🤖 Ferramenta CLI que usa Google Gemini AI para gerar mensagens de commit convencionais baseadas nas suas mudanças git.
 
@@ -225,7 +231,7 @@ SOFTWARE.
 - 📊 **Níveis de Detalhe Flexíveis**: Escolha entre mensagens curtas, padrão ou detalhadas
 - 📂 **Staging Interativo**: Selecione arquivos específicos para preparar via menu TUI elegante
 - ⚡ **Rápido e Eficiente**: Construído em Go para performance nativa
-- 🔧 **Totalmente Configurável**: Personalize modelo de IA, prompts e comportamento via `.commitgenrc`
+- 🔧 **Totalmente Configurável**: Personalize modelo de IA, prompts, comportamento e idioma via `.cgenrc` (com suporte a `.commitgenrc` por compatibilidade)
 - 📝 **Commits Convencionais**: Segue o formato de commits convencionais por padrão
 - ✏️ **Edite Antes de Commitar**: Revise e modifique mensagens geradas antes de fazer commit
 
@@ -245,10 +251,10 @@ git clone https://codeberg.org/vexis/commitgen.git
 cd commitgen
 
 # Instale
-go install ./cmd/commitgen
+go install ./cmd/cgen
 
 # Verifique a instalação
-commitgen --help
+cgen --help
 ```
 
 ### Opção 2: Compilar e Executar Localmente
@@ -257,10 +263,10 @@ commitgen --help
 # Clone e compile
 git clone https://github.com/yourusername/commitgen.git
 cd commitgen
-go build -o commitgen ./cmd/commitgen
+go build -o cgen ./cmd/cgen
 
 # Execute diretamente
-./commitgen
+./cgen
 ```
 
 ## ⚙️ Configuração
@@ -277,7 +283,7 @@ export GOOGLE_API_KEY="sua-chave"
 
 ### 2. (Opcional) Crie Arquivo de Configuração
 
-Crie um arquivo `.commitgenrc` na raiz do seu projeto ou no diretório home:
+Crie um arquivo `.cgenrc` na raiz do seu projeto ou no diretório home:
 
 ```yaml
 # Configuração da API
@@ -285,6 +291,9 @@ google_api_key: "sua-chave-api"  # Opcional se definido via variável de ambient
 
 # Seleção de Modelo (padrão: gemini-2.5-flash-lite)
 model: "gemini-2.5-flash-lite"
+
+# Idioma da mensagem de commit (en-US/en_us ou pt-BR/pt_br)
+language: "pt-BR"
 
 # Prompt Personalizado
 prompt: |
@@ -302,15 +311,16 @@ prompt: |
    cd seu-projeto-git
    ```
 
-2. **Execute o CommitGen**:
+2. **Execute o cgen**:
    ```bash
-   commitgen
+   cgen
    ```
 
 3. **Siga o fluxo interativo**:
-   - **Preparar arquivos**: Escolha preparar todos os arquivos ou selecione específicos
-   - **Selecione o nível de detalhe**: Mensagem curta, padrão ou detalhada
-   - **Revise a mensagem**: IA gera uma mensagem de commit convencional
+    - **Preparar arquivos**: Escolha preparar todos os arquivos ou selecione específicos
+    - **Selecione o nível de detalhe**: Mensagem curta, padrão ou detalhada
+    - **Selecione o idioma**: Inglês (en-US) ou Português (pt-BR)
+    - **Revise a mensagem**: IA gera uma mensagem de commit convencional
    - **Confirme ou Edite**: 
      - Pressione `C` para commitar como está
      - Pressione `E` para editar a mensagem
@@ -319,7 +329,7 @@ prompt: |
 ### Exemplo de Fluxo
 
 ```bash
-$ commitgen
+$ cgen
 Encontrados 3 arquivos modificados/não rastreados.
 Preparar TODOS os arquivos? [S/n]: n
 
@@ -355,6 +365,7 @@ Commit realizado com sucesso!
 |-------|--------|-----------|
 | `google_api_key` | `$GOOGLE_API_KEY` | Sua chave de API do Google Gemini |
 | `model` | `gemini-2.5-flash-lite` | Modelo Gemini a ser usado |
+| `language` | `en-US` | Idioma da mensagem (`en-US/en_us` ou `pt-BR/pt_br`) |
 | `prompt` | (veja config.go) | Prompt base para geração de IA |
 
 ### Modelos Suportados
@@ -369,7 +380,7 @@ Commit realizado com sucesso!
 ```
 commitgen/
 ├── cmd/
-│   └── commitgen/
+│   └── cgen/
 │       └── main.go          # Ponto de entrada CLI
 ├── internal/
 │   ├── ai/
@@ -381,6 +392,7 @@ commitgen/
 │   └── ui/
 │       ├── confirm.go       # Interface de confirmação de commit
 │       ├── detail_selector.go # Seletor de nível de detalhe
+│       ├── language_selector.go # Seletor de idioma
 │       └── selector.go      # Seletor de arquivos
 ├── go.mod
 ├── go.sum

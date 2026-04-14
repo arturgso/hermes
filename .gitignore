@@ -1,4 +1,5 @@
 # Binários compilados
+/cgen
 /commitgen
 *.exe
 *.out
