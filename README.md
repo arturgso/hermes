@@ -21,8 +21,8 @@ Hermes is a CLI tool that uses Google Gemini to generate Conventional Commit mes
 ## Installation
 
 ```bash
-git clone https://codeberg.org/vexis/commitgen.git
-cd commitgen
+git clone https://codeberg.org/vexis/hermes.git
+cd hermes
 go install ./cmd/hermes
 ```
 
