@@ -44,7 +44,7 @@ By default, Hermes:
 
 - stages all modified and untracked files with `git add .`
 - generates a standard English Conventional Commit message
-- commits directly with the generated message
+- shows the generated message and asks you to commit, edit, or cancel
 
 To use the interactive flow:
 
@@ -57,7 +57,8 @@ Interactive mode lets you:
 - choose whether to stage all files or select specific files
 - choose detail level: short, standard, or detailed
 - choose language: English or Brazilian Portuguese
-- review, edit, commit, or cancel the generated message
+
+Hermes always shows the generated message before committing. Press `C` to commit, `E` to edit the message, or `Q` to cancel.
 
 ## Last Message Recovery
 

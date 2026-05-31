@@ -123,18 +123,14 @@ func run(cmd *cobra.Command, args []string) {
 		}
 	}
 
-	finalMsg := msg
-	if interactive {
-		action, editedMsg, err := ui.ConfirmCommit(msg)
-		if err != nil {
-			fmt.Println("Error reading input:", err)
-			os.Exit(1)
-		}
-		if action != ui.ActionCommit {
-			fmt.Println("Commit canceled.")
-			os.Exit(0)
-		}
-		finalMsg = editedMsg
+	action, finalMsg, err := ui.ConfirmCommit(msg)
+	if err != nil {
+		fmt.Println("Error reading input:", err)
+		os.Exit(1)
+	}
+	if action != ui.ActionCommit {
+		fmt.Println("Commit canceled.")
+		os.Exit(0)
 	}
 
 	if err := cache.Save(cache.NewEntry(finalMsg, stagedFiles, diff)); err != nil {
