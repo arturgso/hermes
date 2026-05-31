@@ -1,6 +1,7 @@
 # Binários compilados
 /cgen
 /commitgen
+/hermes
 *.exe
 *.out
 *.bin

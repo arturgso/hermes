@@ -29,6 +29,17 @@ func GetStagedDiff() (string, error) {
 	return runGit("diff", "--cached")
 }
 
+func GetStagedFiles() ([]string, error) {
+	out, err := runGit("diff", "--cached", "--name-only")
+	if err != nil {
+		return nil, err
+	}
+	if out == "" {
+		return nil, nil
+	}
+	return strings.Split(out, "\n"), nil
+}
+
 func StageAll() error {
 	_, err := runGit("add", ".")
 	return err

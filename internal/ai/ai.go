@@ -5,42 +5,51 @@ import (
 	"fmt"
 	"strings"
 
-	"commitgen/internal/config"
-	"commitgen/internal/prompts"
+	"hermes/internal/prompts"
 
 	"github.com/google/generative-ai-go/genai"
 	"google.golang.org/api/option"
 )
 
-func GenerateCommitMessage(ctx context.Context, diff string, history string, cfg *config.Config, detailLevel string, language string) (string, error) {
-	client, err := genai.NewClient(ctx, option.WithAPIKey(cfg.GoogleAPIKey))
+type Request struct {
+	Diff        string
+	History     string
+	APIKey      string
+	Model       string
+	BasePrompt  string
+	DetailLevel string
+	Language    string
+}
+
+func GenerateCommitMessage(ctx context.Context, req Request) (string, error) {
+	client, err := genai.NewClient(ctx, option.WithAPIKey(req.APIKey))
 	if err != nil {
 		return "", fmt.Errorf("failed to create gemini client: %w", err)
 	}
 	defer client.Close()
 
-	model := client.GenerativeModel(cfg.Model)
+	model := client.GenerativeModel(req.Model)
 	templates, err := prompts.Load()
 	if err != nil {
 		return "", fmt.Errorf("failed to load prompts: %w", err)
 	}
 
 	promptBuilder := strings.Builder{}
-	promptBuilder.WriteString(cfg.Prompt)
+	promptBuilder.WriteString(req.BasePrompt)
 	promptBuilder.WriteString("\n\n")
 
 	appendRulesSection(&promptBuilder, "### OUTPUT RULES:", templates.OutputRules)
 
-	detailInstruction, ok := templates.DetailLevelInstructions[detailLevel]
+	detailInstruction, ok := templates.DetailLevelInstructions[req.DetailLevel]
 	if !ok {
-		return "", fmt.Errorf("unsupported detail level %q", detailLevel)
+		return "", fmt.Errorf("unsupported detail level %q", req.DetailLevel)
 	}
 	promptBuilder.WriteString(detailInstruction)
 	promptBuilder.WriteString("\n\n")
 
-	languageInstruction, ok := templates.LanguageInstructions[language]
+	languageInstruction, ok := templates.LanguageInstructions[req.Language]
 	if !ok {
-		return "", fmt.Errorf("unsupported language %q", language)
+		return "", fmt.Errorf("unsupported language %q", req.Language)
 	}
 	promptBuilder.WriteString(languageInstruction)
 	promptBuilder.WriteString("\n\n")
@@ -48,16 +57,16 @@ func GenerateCommitMessage(ctx context.Context, diff string, history string, cfg
 	appendRulesSection(&promptBuilder, "### CONTEXT HANDLING:", templates.ContextHandling)
 	appendFormatSpecificationSection(&promptBuilder, templates.FormatSpecification)
 
-	if history != "" {
+	if req.History != "" {
 		promptBuilder.WriteString(templates.GetRecentCommitHistoryHeader())
 		promptBuilder.WriteString("\n")
-		promptBuilder.WriteString(history)
+		promptBuilder.WriteString(req.History)
 		promptBuilder.WriteString("\n\n")
 	}
 
 	promptBuilder.WriteString(templates.GetGitDiffHeader())
 	promptBuilder.WriteString("\n")
-	promptBuilder.WriteString(diff)
+	promptBuilder.WriteString(req.Diff)
 
 	promptBuilder.WriteString("\n\n")
 	promptBuilder.WriteString(templates.CriticalInstruction)

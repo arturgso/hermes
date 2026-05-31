@@ -45,7 +45,7 @@ func ConfirmCommit(msg string) (Action, string, error) {
 }
 
 func editMessageInEditor(initialMsg string) (string, error) {
-	tmpFile, err := os.CreateTemp("", "cgen-commit-msg-*.txt")
+	tmpFile, err := os.CreateTemp("", "hermes-commit-msg-*.txt")
 	if err != nil {
 		return "", err
 	}
